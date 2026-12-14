@@ -16,7 +16,7 @@ $userModel = new User();
 if($action == "update_account"){
     $full_name = postValue('full_name');
     $phone = postValue('phone');
-    $error = array();
+    $errors = array();
 
     if ($full_name == '') {
         $errors['full_name'] = 'Name is required.';
