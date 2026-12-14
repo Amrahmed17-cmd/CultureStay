@@ -23,7 +23,7 @@ $user = new User();
 $errors = $user->validate($data);
 
 if (empty($errors) && $user->emailExists($data['email'])) {
-    $errors['email'] = 'Email already exists';
+    $errors['email'] = 'This email is already registered.';
 }
 
 if (!empty($errors)) {

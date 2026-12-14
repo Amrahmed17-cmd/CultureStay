@@ -26,7 +26,7 @@ class Review extends Model
 
     public function hasReviewed($requestId, $userId)
     {
-        $row = $this->db->fetchOne('SELECT id FROM reviews WHERE request_id = ? AND reviewer_id = ? LIMIT 1', '', array($requestId, $userId));
+        $row = $this->db->fetchOne('SELECT id FROM reviews WHERE request_id = ? AND reviewer_id = ? LIMIT 1', 'ii', array($requestId, $userId));
         return $row != null;
     }
 
@@ -37,7 +37,7 @@ class Review extends Model
         $request = $requestModel->findWithParties($requestId);
         $revieweeId = (int)$request['traveler_id'] == (int)$reviewerId ? $request['host_user_id'] : $request['traveler_id'];
         $sql = 'INSERT INTO reviews (request_id, reviewer_id, reviewee_id, rating, comment) VALUES (?, ?, ?, ?, ?)';
-        return $this->db->execute($sql, '', array($requestId, $reviewerId, $revieweeId, $rating, $comment));
+        return $this->db->execute($sql, 'iiiis', array($requestId, $reviewerId, $revieweeId, $rating, $comment));
     }
 
     public function getForUser($userId)
@@ -46,7 +46,7 @@ class Review extends Model
                 FROM reviews rv JOIN users u ON rv.reviewer_id = u.id
                 JOIN requests r ON rv.request_id = r.id JOIN stays s ON r.stay_id = s.id
                 WHERE rv.reviewee_id = ? ORDER BY rv.created_at DESC";
-        return $this->db->fetchAll($sql, '', array($userId));
+        return $this->db->fetchAll($sql, 'i', array($userId));
     }
 
     public function getForStay($stayId)
@@ -55,18 +55,18 @@ class Review extends Model
                 FROM reviews rv JOIN users u ON rv.reviewer_id = u.id
                 JOIN requests r ON rv.request_id = r.id
                 WHERE r.stay_id = ? ORDER BY rv.created_at DESC";
-        return $this->db->fetchAll($sql, '', array($stayId));
+        return $this->db->fetchAll($sql, 'i', array($stayId));
     }
 
     public function averageFor($userId)
     {
-        $row = $this->db->fetchOne('SELECT AVG(rating) AS average_rating FROM reviews WHERE reviewee_id = ?', '', array($userId));
+        $row = $this->db->fetchOne('SELECT AVG(rating) AS average_rating FROM reviews WHERE reviewee_id = ?', 'i', array($userId));
         return $row && $row['average_rating'] != null ? round($row['average_rating'], 1) : 0;
     }
 
     public function countFor($userId)
     {
-        $row = $this->db->fetchOne('SELECT COUNT(*) AS total FROM reviews WHERE reviewee_id = ?', '', array($userId));
+        $row = $this->db->fetchOne('SELECT COUNT(*) AS total FROM reviews WHERE reviewee_id = ?', 'i', array($userId));
         return $row ? (int)$row['total'] : 0;
     }
 }

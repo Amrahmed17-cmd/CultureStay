@@ -70,7 +70,7 @@ class Stay extends Model
     }
     public function getByHost($hostProfileId, $onlyApproved = false)
     {
-        $sql="SELECT s.*, (SELECT COUNT(*) FROM stay_requests sr WHERE sr.stay_id=s.id AND sr.status='pending') AS pending_requests FROM stays s WHERE s.host_profile_id=?";
+        $sql="SELECT s.*, (SELECT COUNT(*) FROM requests sr WHERE sr.stay_id=s.id AND sr.status='pending') AS pending_requests FROM stays s WHERE s.host_profile_id=?";
         if ($onlyApproved) $sql .= " AND s.status='approved'";
         $sql .= " ORDER BY s.created_at DESC";
         return $this->db->fetchAll($sql,'i',array($hostProfileId));

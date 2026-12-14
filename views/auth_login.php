@@ -1,14 +1,14 @@
 <?php
-require_once __DIR__ . '../include/auth.php';
+require_once __DIR__ . '/../include/auth.php';
 
 if (isLoggedIn()) {
     redirect(roleHome(currentRole()));
 }
 
 $pageTitle = "Login";
-$returnTo = isset($_GET['returnTo']) ? $_GET['returnTo'] : '';
-$headerFile = __DIR__ . '../include/header.php';
-$footerFile = __DIR__ . '../include/footer.php';
+$returnTo = isset($_GET['return_to']) ? $_GET['return_to'] : '';
+$headerFile = __DIR__ . '/../include/header.php';
+$footerFile = __DIR__ . '/../include/footer.php';
 
 if (file_exists($headerFile)) {
     require_once $headerFile;

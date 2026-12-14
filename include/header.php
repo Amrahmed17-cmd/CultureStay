@@ -12,9 +12,9 @@ if (!isset($activeNav)) $activeNav = '';
 $unreadMessages = 0;
 $pendingRequests = 0;
 
-if (isLoggedIn() && class_exists('Message')) { $messageModel = new Message(); $unreadMessages = $messageModel->countUnread(); }
+if (isLoggedIn() && class_exists('Message')) { $messageModel = new Message(); $unreadMessages = $messageModel->countUnread(currentUserId()); }
 
-if (isLoggedIn() && currentRole() == 'host' && class_exists('StayRequest')) { $requestModel = new StayRequest(); $pendingRequests = $requestModel->countPendingForHost(); }
+if (isLoggedIn() && currentRole() == 'host' && class_exists('StayRequest')) { $requestModel = new StayRequest(); $pendingRequests = $requestModel->countPendingForHost(currentHostProfileId()); }
 
 ?>
 
@@ -42,14 +42,14 @@ if (isLoggedIn() && currentRole() == 'host' && class_exists('StayRequest')) { $r
                     <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/auth_register.php')); ?>">Register</a></li>
                 <?php } elseif (currentRole() == 'traveler') { ?>
                     <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/stay_list.php')); ?>">Stays</a></li>
-                    <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/my_requests.php')); ?>">My requests</a></li>
-                    <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/messages.php')); ?>">Messages <?php if ($unreadMessages > 0) echo '<span class="badge bg-danger">' . e($unreadMessages) . '</span>'; ?></a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/traveler_requests.php')); ?>">My requests</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/message_inbox.php')); ?>">Messages <?php if ($unreadMessages > 0) echo '<span class="badge bg-danger">' . e($unreadMessages) . '</span>'; ?></a></li>
                     <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/profile_edit.php')); ?>">Profile</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?php echo e(url('controllers/LogoutController.php')); ?>">Log out</a></li>
                 <?php } elseif (currentRole() == 'host') { ?>
                     <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/host_dashboard.php')); ?>">Dashboard</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/host_requests.php')); ?>">Requests <?php if ($pendingRequests > 0) echo '<span class="badge bg-warning">' . e($pendingRequests) . '</span>'; ?></a></li>
-                    <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/messages.php')); ?>">Messages <?php if ($unreadMessages > 0) echo '<span class="badge bg-danger">' . e($unreadMessages) . '</span>'; ?></a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/message_inbox.php')); ?>">Messages <?php if ($unreadMessages > 0) echo '<span class="badge bg-danger">' . e($unreadMessages) . '</span>'; ?></a></li>
                     <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/host_stay_form.php')); ?>">Add stay</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?php echo e(url('views/host_profile_form.php')); ?>">Profile</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?php echo e(url('controllers/LogoutController.php')); ?>">Log out</a></li>

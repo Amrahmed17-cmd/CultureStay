@@ -1,0 +1,22 @@
+.cs-navbar {
+    background-color: #1f4e5f;
+}
+
+.cs-footer {
+    background-color: #f1f3f5;
+    color: #6c757d;
+}
+
+.cs-hero {
+    background-color: #e8f1f4;
+}
+
+.cs-callout {
+    background-color: #f8f9fa;
+    border-radius: 0.5rem;
+}
+
+.cs-card img {
+    height: 200px;
+    object-fit: cover;
+}

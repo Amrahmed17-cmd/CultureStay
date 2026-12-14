@@ -11,6 +11,9 @@ CREATE DATABASE IF NOT EXISTS culturestay_db
 USE culturestay_db;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS complaints;
+DROP TABLE IF EXISTS stay_images;
+DROP TABLE IF EXISTS traveler_profiles;
 DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS requests;
@@ -146,6 +149,60 @@ CREATE TABLE reviews (
     INDEX idx_reviews_reviewee (reviewee_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 7. TRAVELER_PROFILES: extra public information for users with the traveler role.
+CREATE TABLE traveler_profiles (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL UNIQUE,
+    bio TEXT NULL,
+    skills VARCHAR(255) NOT NULL,
+    interests VARCHAR(255) NULL,
+    languages VARCHAR(255) NULL,
+    country VARCHAR(100) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_traveler_profiles_user
+        FOREIGN KEY (user_id) REFERENCES users(id)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 8. STAY_IMAGES: extra gallery photos for a stay (the cover stays in stays.main_image).
+CREATE TABLE stay_images (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    stay_id INT UNSIGNED NOT NULL,
+    image_path VARCHAR(255) NOT NULL,
+    caption VARCHAR(255) NULL,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_stay_images_stay
+        FOREIGN KEY (stay_id) REFERENCES stays(id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    INDEX idx_stay_images_order (stay_id, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 9. COMPLAINTS: a user's report about another user or a stay, handled by the admin.
+CREATE TABLE complaints (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    reporter_id INT UNSIGNED NOT NULL,
+    reported_user_id INT UNSIGNED NULL,
+    stay_id INT UNSIGNED NULL,
+    subject VARCHAR(150) NOT NULL,
+    details TEXT NOT NULL,
+    status ENUM('open', 'resolved', 'dismissed') NOT NULL DEFAULT 'open',
+    admin_note TEXT NULL,
+    resolved_at DATETIME NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_complaints_reporter
+        FOREIGN KEY (reporter_id) REFERENCES users(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_complaints_reported_user
+        FOREIGN KEY (reported_user_id) REFERENCES users(id)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    CONSTRAINT fk_complaints_stay
+        FOREIGN KEY (stay_id) REFERENCES stays(id)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    INDEX idx_complaints_status_date (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ------------------------------------------------------------------
 -- DEMO DATA
 -- All demo accounts use the password: Test@12345
@@ -199,5 +256,12 @@ INSERT INTO reviews (id, request_id, reviewer_id, reviewee_id, rating, comment) 
 (3, 3, 7, 4, 4, 'I learned a lot about local traditions.'),
 (4, 4, 8, 5, 5, 'A friendly stay with useful skills exchange.'),
 (5, 5, 7, 6, 5, 'A wonderful opportunity to learn about Japanese culture.');
+
+INSERT INTO traveler_profiles (id, user_id, bio, skills, interests, languages, country) VALUES
+(1, 7, 'I love learning about daily life and traditions in new places.', 'English conversation, Photography', 'Cooking, History', 'Arabic, English', 'Egypt'),
+(2, 8, 'I enjoy helping hosts with digital tasks while I travel.', 'Web design, Basic IT support', 'Music, Markets', 'Arabic, English', 'Egypt');
+
+INSERT INTO complaints (id, reporter_id, reported_user_id, stay_id, subject, details, status) VALUES
+(1, 8, NULL, 3, 'Listing dates look wrong', 'My request for the Istanbul stay was refused because the dates were not available. Please check the listing.', 'open');
 
 -- End of CultureStay database setup.

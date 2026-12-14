@@ -1,41 +1,42 @@
 <?php
-// Simple Database class that uses the PDO connection from db.php.
-require_once __DIR__ . '/db.php';
+// Simple Database class that uses the MySQLi connection from DatabaseConnectionSingleton.
+require_once __DIR__ . '/DatabaseConnectionSingleton.php';
 
 class Database
 {
-    private $pdo;
-    private static $connection = null;
+    private $conn;
     private $lastAffectedRows = 0;
 
     public function __construct()
     {
-        if (self::$connection == null) {
-            self::$connection = $pdo;
+        $this->conn = DatabaseConnectionSingleton::getInstance();
+    }
+
+    private function run($sql, $types, $params)
+    {
+        $stmt = $this->conn->prepare($sql);
+        if (!empty($params)) {
+            $stmt->bind_param($types, ...$params);
         }
-        $this->pdo = self::$connection;
+        $stmt->execute();
+        return $stmt;
     }
 
-    public function fetchOne($sql, $types = '', $values = array())
+    public function fetchOne($sql, $types = '', $params = array())
     {
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($values);
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        return $this->run($sql, $types, $params)->get_result()->fetch_assoc();
     }
 
-    public function fetchAll($sql, $types = '', $values = array())
+    public function fetchAll($sql, $types = '', $params = array())
     {
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($values);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $this->run($sql, $types, $params)->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
-    public function execute($sql, $types = '', $values = array())
+    public function execute($sql, $types = '', $params = array())
     {
-        $stmt = $this->pdo->prepare($sql);
-        $result = $stmt->execute($values);
-        $this->lastAffectedRows = $stmt->rowCount();
-        return $result;
+        $stmt = $this->run($sql, $types, $params);
+        $this->lastAffectedRows = $stmt->affected_rows;
+        return true;
     }
 
     public function affectedRows()
@@ -45,25 +46,22 @@ class Database
 
     public function lastInsertId()
     {
-        return $this->pdo->lastInsertId();
+        return $this->conn->insert_id;
     }
 
     public function begin()
     {
-        return $this->pdo->beginTransaction();
+        return $this->conn->begin_transaction();
     }
 
     public function commit()
     {
-        return $this->pdo->commit();
+        return $this->conn->commit();
     }
 
     public function rollback()
     {
-        if ($this->pdo->inTransaction()) {
-            return $this->pdo->rollBack();
-        }
-        return false;
+        return $this->conn->rollback();
     }
 }
 ?>

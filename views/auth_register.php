@@ -1,5 +1,5 @@
 <?php
-require_once "../include/auth.php";
+require_once __DIR__ . "/../include/auth.php";
 
 if (isLoggedIn()) {
     redirect(roleHome(currentRole()));
@@ -10,8 +10,8 @@ $selectedRole = isset($_GET['role']) ? $_GET['role'] : "traveler";
 if ($selectedRole != 'host' && $selectedRole != 'traveler'){
     $selectedRole = "traveler";
 }
-$headerFile = __DIR__ . "/include/header.php";
-$footerFile = __DIR__ . "/include/footer.php";
+$headerFile = __DIR__ . "/../include/header.php";
+$footerFile = __DIR__ . "/../include/footer.php";
 
 if (file_exists($headerFile)) {
     require_once $headerFile;
