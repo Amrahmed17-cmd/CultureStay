@@ -59,7 +59,7 @@ if ($action == "save_traveler_profile") {
     requireRole('traveler');
 
     $profileModel = new TravelerProfile();
-    $data = arrry(
+    $data = array(
         'bio' => postValue('bio'),
         'skills' => postValue('skills'),
         'interests' => postValue('interests'),
