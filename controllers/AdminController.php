@@ -8,7 +8,7 @@ if (!isPost()) {
 }
 
 $action = postValue('action');
-$userId = (int) postValue('userId');
+$userId = (int) postValue('user_id');
 $currentId = currentUserId();
 
 if ($userId <= 0 || !in_array($action, array('activate', 'deactivate'))) {

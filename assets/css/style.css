@@ -1,0 +1,344 @@
+/* CultureStay brand colours: one teal palette used by navbar, buttons, links, badges */
+:root {
+    --cs-teal: #1f4e5f;
+    --cs-teal-dark: #163a47;
+    --cs-sand: #f4efe6;
+    --bs-primary: #1f4e5f;
+    --bs-primary-rgb: 31, 78, 95;
+    --bs-link-color: #1f4e5f;
+    --bs-link-hover-color: #163a47;
+    --bs-link-color-rgb: 31, 78, 95;
+    --bs-link-hover-color-rgb: 22, 58, 71;
+}
+
+/* keep the footer at the bottom on short pages */
+body {
+    background-color: #fbfaf7;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+body > main {
+    flex: 1 0 auto;
+}
+
+h1, h2, h3, .navbar-brand {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--cs-teal);
+}
+
+.navbar-brand {
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--cs-teal);
+    --bs-btn-border-color: var(--cs-teal);
+    --bs-btn-hover-bg: var(--cs-teal-dark);
+    --bs-btn-hover-border-color: var(--cs-teal-dark);
+    --bs-btn-active-bg: var(--cs-teal-dark);
+    --bs-btn-active-border-color: var(--cs-teal-dark);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--cs-teal);
+    --bs-btn-border-color: var(--cs-teal);
+    --bs-btn-hover-bg: var(--cs-teal);
+    --bs-btn-hover-border-color: var(--cs-teal);
+    --bs-btn-active-bg: var(--cs-teal);
+    --bs-btn-active-border-color: var(--cs-teal);
+}
+
+.bg-primary {
+    background-color: var(--cs-teal) !important;
+}
+
+/* logo: round badge + two-tone wordmark + small tagline */
+.cs-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.15rem 0;
+}
+
+.cs-logo img {
+    transition: transform 0.4s ease;
+}
+
+.cs-logo:hover img {
+    transform: rotate(-12deg) scale(1.06);
+}
+
+.cs-logo-text {
+    display: flex;
+    flex-direction: column;
+    font-size: 1.35rem;
+    line-height: 1.05;
+    letter-spacing: 0.3px;
+}
+
+.cs-logo-name b {
+    font-weight: 700;
+    color: #f2b45c;
+}
+
+.cs-logo-text small {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 0.62rem;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* navbar */
+.cs-navbar {
+    background-color: var(--cs-teal);
+}
+
+.cs-navbar .nav-link {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+}
+
+.cs-navbar .nav-link:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.cs-navbar .badge {
+    margin-left: 0.25rem;
+}
+
+/* badges: readable text on the yellow warning badge and a softer language pill */
+.badge.bg-warning {
+    color: #212529 !important;
+}
+
+.badge.bg-info {
+    background-color: #dcebef !important;
+    color: var(--cs-teal) !important;
+    font-weight: 600;
+}
+
+.cs-footer {
+    background-color: #f1f3f5;
+    color: #6c757d;
+}
+
+.cs-hero {
+    background-color: var(--cs-sand);
+}
+
+.cs-callout {
+    background-color: #f8f9fa;
+    border-radius: 0.5rem;
+}
+
+/* stay cards: same image height everywhere + small hover lift */
+.cs-card {
+    border: 1px solid #e6e2d8;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cs-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.cs-card img {
+    height: 200px;
+    object-fit: cover;
+}
+
+/* hero */
+.cs-hero {
+    overflow: hidden;
+}
+
+.cs-hero-img {
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+    object-fit: cover;
+    display: block;
+}
+
+/* "how it works" numbered circles */
+.cs-step {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    border-radius: 50%;
+    background-color: var(--cs-teal);
+    color: #fff;
+    font-weight: 700;
+}
+
+/* empty state box */
+.cs-empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    border: 1px dashed #cfcabd;
+    border-radius: 0.5rem;
+    background-color: #fff;
+    color: #6c757d;
+}
+
+/* stay details */
+.cs-detail-img {
+    width: 100%;
+    height: 360px;
+    object-fit: cover;
+}
+
+.cs-sticky {
+    position: sticky;
+    top: 1rem;
+}
+
+.cs-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.cs-thumb {
+    height: 200px;
+    object-fit: cover;
+}
+
+/* dashboard stat tiles */
+.cs-stat {
+    background-color: #fff;
+    border: 1px solid #e6e2d8;
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+}
+
+.cs-stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--cs-teal);
+}
+
+.cs-stat-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.breadcrumb {
+    font-size: 0.9rem;
+}
+
+/* page title row: title on the left, actions on the right */
+.cs-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+/* narrow centred column for forms and messages */
+.cs-narrow {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.cs-narrow-wide {
+    max-width: 860px;
+}
+
+/* login / register card */
+.cs-auth {
+    max-width: 440px;
+    margin: 1rem auto 0;
+}
+
+.cs-auth-wide {
+    max-width: 560px;
+}
+
+.cs-role {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem;
+}
+
+.cs-role span {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+/* status filter pills */
+.cs-tabs .nav-link {
+    color: var(--cs-teal);
+    border: 1px solid #d9d4c7;
+    margin-right: 0.4rem;
+    margin-bottom: 0.4rem;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.9rem;
+}
+
+.cs-tabs .nav-link.active {
+    background-color: var(--cs-teal);
+    border-color: var(--cs-teal);
+}
+
+/* thumbnails in lists */
+.cs-list-thumb {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+}
+
+.cs-inbox-thumb {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.cs-unread {
+    background-color: #f2f8fa;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+/* quoted message text */
+.cs-quote {
+    border-left: 3px solid #d9d4c7;
+    padding-left: 0.75rem;
+    color: #495057;
+    font-size: 0.95rem;
+}
+
+.cs-avatar-lg {
+    width: 72px;
+    height: 72px;
+}
+
+.cs-avatar-xl {
+    width: 96px;
+    height: 96px;
+}
+
+.card {
+    border-color: #e6e2d8;
+}
+
+/* chat */
+#thread {
+    max-height: 420px;
+    overflow-y: auto;
+    background-color: #fff;
+}

@@ -1,0 +1,12 @@
+# Editor settings
+.idea/
+.vscode/
+
+# User uploads: keep only the photos of the sample listings
+/uploads/profiles/*
+/uploads/stays/*
+!/uploads/stays/cairo-home.jpg
+!/uploads/stays/alexandria-room.jpg
+!/uploads/stays/istanbul-room.jpg
+!/uploads/stays/lisbon-room.jpg
+!/uploads/stays/kyoto-room.jpg

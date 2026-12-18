@@ -1,5 +1,4 @@
 <?php
-// This page is proposed and depends on Member 1's ComplaintController and Complaint model.
 require_once __DIR__ . '/../include/auth.php';
 requireLogin();
 require_once __DIR__ . '/../models/User.php';
@@ -24,18 +23,36 @@ if (!$reportedUser && !$stay) {
 $pageTitle = 'Report a problem';
 require_once __DIR__ . '/../include/header.php';
 ?>
-<div class="container mt-4 mb-5"><div class="row"><div class="col-md-8 offset-md-2">
-    <div class="card"><div class="card-body">
-        <h2>Report a problem</h2>
-        <p>You are reporting: <strong><?php echo e($stay ? $stay['title'] : $reportedUser['full_name']); ?></strong></p>
+<div class="cs-narrow">
+    <div class="cs-page-head">
+        <div>
+            <h1 class="h2 mb-1">Report a problem</h1>
+            <p class="text-muted mb-0">The admin team reads every report.</p>
+        </div>
+    </div>
+
+    <div class="card"><div class="card-body p-4">
+        <div class="alert alert-light border mb-4">
+            You are reporting <?php echo $stay ? 'the stay' : 'the member'; ?>
+            <strong><?php echo e($stay ? $stay['title'] : $reportedUser['full_name']); ?></strong>
+        </div>
         <form action="<?php echo e(url('controllers/ComplaintController.php')); ?>" method="post">
             <input type="hidden" name="action" value="create">
             <input type="hidden" name="reported_user_id" value="<?php echo $reportedUser ? (int)$reportedUser['id'] : ''; ?>">
             <input type="hidden" name="stay_id" value="<?php echo $stay ? (int)$stay['id'] : ''; ?>">
-            <div class="mb-3"><label class="form-label" for="subject">Subject</label><input type="text" name="subject" id="subject" class="form-control" maxlength="150" required></div>
-            <div class="mb-3"><label class="form-label" for="details">Details</label><textarea name="details" id="details" class="form-control" rows="5" maxlength="2000" required></textarea></div>
+            <div class="mb-3">
+                <label class="form-label" for="subject">Subject</label>
+                <input type="text" name="subject" id="subject" class="form-control <?php echo getError('subject') ? 'is-invalid' : ''; ?>" maxlength="150" value="<?php echo e(old('subject')); ?>" required>
+                <div class="invalid-feedback"><?php echo e(getError('subject')); ?></div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="details">What happened?</label>
+                <textarea name="details" id="details" class="form-control <?php echo getError('details') ? 'is-invalid' : ''; ?>" rows="5" maxlength="2000" required><?php echo e(old('details')); ?></textarea>
+                <div class="invalid-feedback"><?php echo e(getError('details')); ?></div>
+            </div>
             <button class="btn btn-primary" type="submit">Send report</button>
+            <a class="btn btn-link" href="javascript:history.back()">Cancel</a>
         </form>
     </div></div>
-</div></div></div>
-<?php require_once __DIR__ . '/../include/footer.php'; ?>
+</div>
+<?php require_once __DIR__ . '/../include/footer.php'; clearFormState(); ?>

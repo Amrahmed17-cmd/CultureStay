@@ -16,7 +16,7 @@ class Message extends Model
         else $receiverId = $request['traveler_id'];
 
         $sql = 'INSERT INTO messages (request_id, sender_id, receiver_id, message_text) VALUES (?, ?, ?, ?)';
-        return $this->db->execute($sql, '', array($requestId, $senderId, $receiverId, $text));
+        return $this->db->execute($sql, 'iiis', array($requestId, $senderId, $receiverId, $text));
     }
 
     public function getThread($requestId)
@@ -24,19 +24,19 @@ class Message extends Model
         $sql = "SELECT m.*, u.full_name AS sender_name, u.profile_image AS sender_avatar
                 FROM messages m JOIN users u ON m.sender_id = u.id
                 WHERE m.request_id = ? ORDER BY m.created_at ASC, m.id ASC";
-        return $this->db->fetchAll($sql, '', array($requestId));
+        return $this->db->fetchAll($sql, 'i', array($requestId));
     }
 
     public function markRead($requestId, $userId)
     {
         $sql = 'UPDATE messages SET is_read = 1 WHERE request_id = ? AND receiver_id = ? AND is_read = 0';
-        $this->db->execute($sql, '', array($requestId, $userId));
+        $this->db->execute($sql, 'ii', array($requestId, $userId));
         return $this->db->affectedRows();
     }
 
     public function countUnread($userId)
     {
-        $row = $this->db->fetchOne('SELECT COUNT(*) AS total FROM messages WHERE receiver_id = ? AND is_read = 0', '', array($userId));
+        $row = $this->db->fetchOne('SELECT COUNT(*) AS total FROM messages WHERE receiver_id = ? AND is_read = 0', 'i', array($userId));
         return $row ? (int)$row['total'] : 0;
     }
 
@@ -53,7 +53,7 @@ class Message extends Model
                 JOIN users traveler ON r.traveler_id = traveler.id
                 WHERE r.traveler_id = ? OR host.id = ?
                 ORDER BY last_time DESC";
-        return $this->db->fetchAll($sql, '', array($userId, $userId, $userId, $userId));
+        return $this->db->fetchAll($sql, 'iiii', array($userId, $userId, $userId, $userId));
     }
 }
 ?>

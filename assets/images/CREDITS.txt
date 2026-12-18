@@ -1,0 +1,11 @@
+Photo credits - all photos from Unsplash (https://unsplash.com), free to use under the Unsplash License.
+
+assets/images/hero.jpg               https://unsplash.com/photos/empty-bed-beside-windows-during-daytime-4jjzDlartfA
+assets/images/stay-placeholder.jpg   https://unsplash.com/photos/leaf-plant-near-bed-OZiflZqq0N0
+uploads/stays/cairo-home.jpg         https://unsplash.com/photos/felucca-on-nile-river-in-cairo-59RY-ykUIAg
+uploads/stays/alexandria-room.jpg    https://unsplash.com/photos/white-and-blue-boats-on-sea-near-city-buildings-under-blue-sky-during-daytime-zpmvpEXM_Qc
+uploads/stays/istanbul-room.jpg      https://unsplash.com/photos/galata-tower-cityscape-in-istanbul-0n0AHB1fgTQ
+uploads/stays/lisbon-room.jpg        https://unsplash.com/photos/a-yellow-trolley-on-a-street-ymXJbgaSLkg
+uploads/stays/kyoto-room.jpg         https://unsplash.com/photos/pagoda-on-narrow-street-in-kyoto-SlIl9eZjWUc
+
+assets/images/default-avatar.svg was drawn for this project.

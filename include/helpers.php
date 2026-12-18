@@ -107,10 +107,11 @@ function statusBadge($status)
 
 function excerpt($text, $length = 120)
 {
-    if (strlen($text) <= $length) {
+    // mb_ functions count letters, so Arabic or accented text is never cut in the middle of a letter
+    if (mb_strlen((string)$text, 'UTF-8') <= $length) {
         return $text;
     }
-    return substr($text, 0, $length) . '...';
+    return rtrim(mb_substr($text, 0, $length, 'UTF-8')) . '...';
 }
 
 function formatDate($date)
@@ -134,6 +135,24 @@ function starRating($avg)
     if ($filled < 0) $filled = 0;
     if ($filled > 5) $filled = 5;
     return str_repeat('★', $filled) . str_repeat('☆', 5 - $filled);
+}
+
+// Stay photo: the uploaded file if it exists, otherwise the default room photo
+function stayImage($stay)
+{
+    if (!empty($stay['main_image']) && file_exists(__DIR__ . '/../' . $stay['main_image'])) {
+        return url($stay['main_image']);
+    }
+    return url('assets/images/stay-placeholder.jpg');
+}
+
+// Profile photo: the uploaded file if it exists, otherwise the default avatar
+function avatarImage($path)
+{
+    if (!empty($path) && file_exists(__DIR__ . '/../' . $path)) {
+        return url($path);
+    }
+    return url('assets/images/default-avatar.svg');
 }
 
 function uploadImage($file, $targetDir)

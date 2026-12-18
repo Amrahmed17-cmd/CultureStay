@@ -13,7 +13,7 @@ if (!isPost())
 
 $email = postValue("email");
 $password = $_POST["password"] ?? '';
-$returnTo = postValue('returnTo');
+$returnTo = postValue('return_to');
 
 $user = new User();
 
@@ -22,7 +22,7 @@ if ($user->login($email, $password)) {
 
     if ($user->getRole() == 'host' && class_exists('HostProfile')) {
         $hostProfile = new HostProfile();
-        $hostProfileId = $hostProfile->getHostProfileId($user->getID());
+        $hostProfileId = $hostProfile->getIdForUser($user->getID());
     }
 
     loginUser($user->toSessionArray(), $hostProfileId);

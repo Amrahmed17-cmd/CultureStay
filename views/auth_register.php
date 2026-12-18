@@ -1,5 +1,5 @@
 <?php
-require_once "../include/auth.php";
+require_once __DIR__ . "/../include/auth.php";
 
 if (isLoggedIn()) {
     redirect(roleHome(currentRole()));
@@ -10,82 +10,61 @@ $selectedRole = isset($_GET['role']) ? $_GET['role'] : "traveler";
 if ($selectedRole != 'host' && $selectedRole != 'traveler'){
     $selectedRole = "traveler";
 }
-$headerFile = __DIR__ . "/include/header.php";
-$footerFile = __DIR__ . "/include/footer.php";
+$role = old('role', $selectedRole);
 
-if (file_exists($headerFile)) {
-    require_once $headerFile;
-} else {
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' . e($pageTitle) . '</title>';
-    echo '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"></head><body>';
+// one text field with its label and error message
+function registerField($name, $label, $type = 'text', $autocomplete = '')
+{
+    $error = getError($name);
+    $value = ($type == 'password') ? '' : old($name);
+    echo '<div class="mb-3">';
+    echo '<label for="' . e($name) . '" class="form-label">' . e($label) . '</label>';
+    echo '<input type="' . e($type) . '" id="' . e($name) . '" name="' . e($name) . '" class="form-control' . ($error != '' ? ' is-invalid' : '') . '" value="' . e($value) . '"' . ($autocomplete ? ' autocomplete="' . e($autocomplete) . '"' : '') . '>';
+    echo '<div class="invalid-feedback">' . e($error) . '</div>';
+    echo '</div>';
 }
+
+require_once __DIR__ . "/../include/header.php";
 ?>
 
-<div class="container mt-5 mb-5">
-    <div class="row">
-        <div class="col-md-6 offset-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <h2 class="text-center mb-4">Create account</h2>
-                    <?php showFlash(); ?>
-                    <form action="<?php echo e(url('controllers/RegisterController.php')); ?>" method="post">
-                        <div class="form-group mb-3">
-                            <label>Full name</label>
-                            <input type="text" name="full_name" class="form-control <?php echo getError('full_name') != '' ? 'is-invalid' : ''; ?>" value="<?php echo e(old('full_name')); ?>">
-                            <div class="invalid-feedback"><?php echo e(getError('full_name')); ?></div>
-                        </div>
+<div class="cs-auth cs-auth-wide">
+    <div class="card shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <h1 class="h3 text-center mb-1">Create your account</h1>
+            <p class="text-center text-muted mb-4">Join as a traveler or welcome guests as a host</p>
 
-                        <div class="form-group mb-3">
-                            <label>Email</label>
-                            <input type="email" name="email" class="form-control <?php echo getError('email') != '' ? 'is-invalid' : ''; ?>" value="<?php echo e(old('email')); ?>">
-                            <div class="invalid-feedback"><?php echo e(getError('email')); ?></div>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label>Phone</label>
-                            <input type="text" name="phone" class="form-control <?php echo getError('phone') != '' ? 'is-invalid' : ''; ?>" value="<?php echo e(old('phone')); ?>">
-                            <div class="invalid-feedback"><?php echo e(getError('phone')); ?></div>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label>Password</label>
-                            <input type="password" name="password" class="form-control <?php echo getError('password') != '' ? 'is-invalid' : ''; ?>">
-                            <div class="invalid-feedback"><?php echo e(getError('password')); ?></div>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label>Confirm password</label>
-                            <input type="password" name="password_confirm" class="form-control <?php echo getError('password_confirm') != '' ? 'is-invalid' : ''; ?>">
-                            <div class="invalid-feedback"><?php echo e(getError('password_confirm')); ?></div>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label class="d-block">Account type</label>
-                            <div class="form-check">
-                                <input type="radio" name="role" value="traveler" class="form-check-input" <?php echo old('role', $selectedRole) == 'traveler' ? 'checked' : ''; ?>>
-                                <label class="form-check-label">Traveler</label>
-                            </div>
-                            <div class="form-check">
-                                <input type="radio" name="role" value="host" class="form-check-input" <?php echo old('role', $selectedRole) == 'host' ? 'checked' : ''; ?>>
-                                <label class="form-check-label">Host</label>
-                            </div>
-                            <div class="text-danger"><?php echo e(getError('role')); ?></div>
-                        </div>
-
-                        <input type="submit" value="Create account" class="btn btn-primary w-100">
-                    </form>
-                    <p class="text-center mt-3">Already have an account? <a href="<?php echo e(url('views/auth_login.php')); ?>">Log in</a></p>
+            <form action="<?php echo e(url('controllers/RegisterController.php')); ?>" method="post">
+                <label class="form-label">I want to</label>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <input type="radio" class="btn-check" name="role" id="role-traveler" value="traveler" <?php echo $role == 'traveler' ? 'checked' : ''; ?>>
+                        <label class="btn btn-outline-primary w-100 cs-role" for="role-traveler"><strong>Travel</strong><span>Find a host</span></label>
+                    </div>
+                    <div class="col-6">
+                        <input type="radio" class="btn-check" name="role" id="role-host" value="host" <?php echo $role == 'host' ? 'checked' : ''; ?>>
+                        <label class="btn btn-outline-primary w-100 cs-role" for="role-host"><strong>Host</strong><span>Share my home</span></label>
+                    </div>
                 </div>
-            </div>
+                <div class="text-danger small mb-2"><?php echo e(getError('role')); ?></div>
+
+                <?php registerField('full_name', 'Full name', 'text', 'name'); ?>
+                <?php registerField('email', 'Email', 'email', 'email'); ?>
+                <?php registerField('phone', 'Phone (optional)', 'text', 'tel'); ?>
+                <div class="row">
+                    <div class="col-md-6"><?php registerField('password', 'Password', 'password', 'new-password'); ?></div>
+                    <div class="col-md-6"><?php registerField('password_confirm', 'Confirm password', 'password', 'new-password'); ?></div>
+                </div>
+                <p class="form-text mt-0 mb-4">At least 8 characters.</p>
+
+                <button type="submit" class="btn btn-primary w-100">Create account</button>
+            </form>
+
+            <p class="text-center small mt-4 mb-0">Already have an account? <a href="<?php echo e(url('views/auth_login.php')); ?>">Log in</a></p>
         </div>
     </div>
 </div>
 
 <?php
-if (file_exists($footerFile)) {
-    require_once $footerFile;
-} else {
-    echo '</body></html>';
-}
+require_once __DIR__ . "/../include/footer.php";
 clearFormState();
 ?>

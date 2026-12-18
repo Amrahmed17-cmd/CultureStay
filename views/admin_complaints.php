@@ -9,59 +9,52 @@ if (!in_array($status, Complaint::STATUSES)) $status = 'open';
 $complaintModel = new Complaint();
 $complaints = $complaintModel->getAll($status);
 
-if (file_exists(__DIR__ . '/../include/header.php')) require_once __DIR__ . '/../include/header.php';
-else {
-    echo '<!doctype html><html><head><meta charset="utf-8"><title>' . e($pageTitle) . '</title>';
-    echo '<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"></head><body>';
-}
+require_once __DIR__ . '/../include/header.php';
 ?>
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Complaints</h1>
-        <a class="btn btn-outline-secondary" href="<?= e(url('views/admin_dashboard.php')) ?>">Dashboard</a>
-    </div>
-    <?php showFlash(); ?>
-    <ul class="nav nav-tabs mb-4">
-        <?php foreach (Complaint::STATUSES as $item): ?>
-        <li class="nav-item"><a class="nav-link <?= $status == $item ? 'active' : '' ?>" href="<?= e(url('views/admin_complaints.php?status=' . $item)) ?>"><?= e(ucfirst($item)) ?></a></li>
-        <?php endforeach; ?>
-    </ul>
-    <?php if (empty($complaints)): ?>
-        <div class="alert alert-light">No <?= e($status) ?> complaints.</div>
-    <?php else: ?>
-        <div class="table-responsive"><table class="table table-striped align-middle">
-                <thead><tr><th>Date</th><th>Reporter</th><th>About</th><th>Subject / Details</th><th>Status</th><th>Admin action</th></tr></thead>
-                <tbody>
-                <?php foreach ($complaints as $complaint): ?>
-                    <tr>
-                        <td><?= e(formatDate($complaint['created_at'])) ?></td>
-                        <td><?= e($complaint['reporter_name'] ?? 'Unknown') ?></td>
-                        <td>
-                            <?php if (!empty($complaint['reported_user_id'])): ?><a href="<?= e(url('views/profile_public.php?id=' . (int)$complaint['reported_user_id'])) ?>">User: <?= e($complaint['reported_user_name'] ?? 'View profile') ?></a><br><?php endif; ?>
-                            <?php if (!empty($complaint['stay_id'])): ?><a href="<?= e(url('views/stay_details.php?id=' . (int)$complaint['stay_id'])) ?>">Stay: <?= e($complaint['stay_title'] ?? 'View stay') ?></a><?php endif; ?>
-                        </td>
-                        <td><strong><?= e($complaint['subject']) ?></strong><br><?= nl2br(e($complaint['details'])) ?></td>
-                        <td><?= statusBadge($complaint['status']) ?></td>
-                        <td>
-                            <?php if ($complaint['status'] == 'open'): ?>
-                                <form method="post" action="<?= e(url('controllers/ComplaintController.php')) ?>">
-                                    <input type="hidden" name="complaint_id" value="<?= (int)$complaint['id'] ?>">
-                                    <textarea name="admin_note" class="form-control form-control-sm mb-2" rows="2" placeholder="Admin note (optional)"></textarea>
-                                    <div class="d-flex gap-2">
-                                        <button class="btn btn-sm btn-success" name="action" value="resolve">Resolve</button>
-                                        <button class="btn btn-sm btn-outline-danger" name="action" value="dismiss">Dismiss</button>
-                                    </div>
-                                </form>
-                            <?php else: ?><?= e($complaint['admin_note'] ?? '') ?><?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table></div>
-    <?php endif; ?>
+<div class="cs-page-head">
+    <h1 class="h2 mb-0">Complaints</h1>
 </div>
-<?php
-if (file_exists(__DIR__ . '/../include/footer.php')) require_once __DIR__ . '/../include/footer.php';
-else echo '</body></html>';
-?>
+
+<ul class="nav nav-pills cs-tabs mb-4">
+    <?php foreach (Complaint::STATUSES as $item): ?>
+        <li class="nav-item"><a class="nav-link <?= $status == $item ? 'active' : '' ?>" href="<?= e(url('views/admin_complaints.php?status=' . $item)) ?>"><?= e(ucfirst($item)) ?></a></li>
+    <?php endforeach; ?>
+</ul>
+
+<?php if (empty($complaints)): ?>
+    <div class="cs-empty">No <?= e($status) ?> complaints.</div>
+<?php endif; ?>
+
+<?php foreach ($complaints as $complaint): ?>
+    <div class="card mb-3"><div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-7">
+                <div class="mb-1"><?= statusBadge($complaint['status']) ?> <span class="small text-muted ms-1"><?= e(formatDate($complaint['created_at'])) ?></span></div>
+                <h2 class="h5 mb-1"><?= e($complaint['subject']) ?></h2>
+                <p class="small text-muted mb-2">
+                    From <?= e($complaint['reporter_name'] ?? 'Unknown') ?> about
+                    <?php if (!empty($complaint['reported_user_id'])): ?><a href="<?= e(url('views/profile_public.php?id=' . (int)$complaint['reported_user_id'])) ?>"><?= e($complaint['reported_user_name'] ?? 'a member') ?></a><?php endif; ?>
+                    <?php if (!empty($complaint['stay_id'])): ?><a href="<?= e(url('views/stay_details.php?id=' . (int)$complaint['stay_id'])) ?>"><?= e($complaint['stay_title'] ?? 'a stay') ?></a><?php endif; ?>
+                </p>
+                <p class="mb-0 cs-quote"><?= nl2br(e($complaint['details'])) ?></p>
+            </div>
+            <div class="col-md-5">
+                <?php if ($complaint['status'] == 'open'): ?>
+                    <form method="post" action="<?= e(url('controllers/ComplaintController.php')) ?>">
+                        <input type="hidden" name="complaint_id" value="<?= (int)$complaint['id'] ?>">
+                        <label class="form-label small" for="note<?= (int)$complaint['id'] ?>">Admin note (optional)</label>
+                        <textarea id="note<?= (int)$complaint['id'] ?>" name="admin_note" class="form-control form-control-sm mb-2" rows="2"></textarea>
+                        <button class="btn btn-sm btn-success" name="action" value="resolve">Resolve</button>
+                        <button class="btn btn-sm btn-outline-secondary" name="action" value="dismiss">Dismiss</button>
+                    </form>
+                <?php else: ?>
+                    <div class="small text-muted">Admin note</div>
+                    <div class="small"><?= e($complaint['admin_note'] ?: 'No note.') ?></div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div></div>
+<?php endforeach; ?>
+
+<?php require_once __DIR__ . '/../include/footer.php'; ?>

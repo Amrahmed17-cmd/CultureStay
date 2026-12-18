@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . 'helpers.php';
+require_once __DIR__ . '/helpers.php';
 
 if(session_status() == PHP_SESSION_NONE){
     session_start();
@@ -7,6 +7,18 @@ if(session_status() == PHP_SESSION_NONE){
 
 function isLoggedIn(){
     return isset($_SESSION['user_id']);
+}
+
+// If an admin disabled this account, end the session on the next page load
+if (isset($_SESSION['user_id'])) {
+    require_once __DIR__ . '/DatabaseClass.php';
+    $activeRow = (new Database())->fetchOne('SELECT is_active FROM users WHERE id = ?', 'i', array($_SESSION['user_id']));
+    if (!$activeRow || (int)$activeRow['is_active'] != 1) {
+        $_SESSION = array();
+        session_regenerate_id(true);
+        setFlash('danger', 'Your account is disabled. Please contact the admin.');
+        redirect('views/auth_login.php');
+    }
 }
 
 function currentUserId(){
@@ -30,8 +42,8 @@ function currentHostProfileId(){
 }
 
 function requireLogin(){
-    if(isLoggedIn()){
-        setFlash("Please sign in to access this page.");
+    if(!isLoggedIn()){
+        setFlash("warning", "Please log in first.");
         redirect('views/auth_login.php');
     }
 }
@@ -40,7 +52,7 @@ function requireRole(...$roles){
     requireLogin();
 
     if(!in_array(currentRole(), $roles)){
-        setFlash("You are not authorized to access this page.");
+        setFlash("danger", "You are not allowed to open that page.");
         redirect('index.php');
     }
 }
@@ -56,8 +68,8 @@ function loginUser($user, $hostProfileId = null){
     session_regenerate_id(true);
 
     $_SESSION['user_id'] = $user['user_id'];
-    $_Session['role'] = $user['role'];
-    $_Session['full_name'] = $user['full_name'];
+    $_SESSION['role'] = $user['role'];
+    $_SESSION['full_name'] = $user['full_name'];
     $_SESSION['host_profile_id'] = $hostProfileId;
 }
 

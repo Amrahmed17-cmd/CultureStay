@@ -16,20 +16,37 @@ $otherName = currentUserId() == $request['traveler_id'] ? $request['host_name'] 
 $pageTitle = 'Write a review';
 require_once __DIR__ . '/../include/header.php';
 ?>
-<div class="container mt-4 mb-5"><div class="row"><div class="col-md-8 offset-md-2">
-    <div class="card"><div class="card-body">
-        <h2>Write a review</h2>
-        <p>Review <?php echo e($otherName); ?> for <?php echo e($request['stay_title']); ?>, <?php echo e(formatDate($request['start_date'])); ?> - <?php echo e(formatDate($request['end_date'])); ?>.</p>
+<div class="cs-narrow">
+    <div class="cs-page-head">
+        <div>
+            <h1 class="h2 mb-1">Write a review</h1>
+            <p class="text-muted mb-0">How was your stay with <?php echo e($otherName); ?>?</p>
+        </div>
+    </div>
+
+    <div class="card"><div class="card-body p-4">
+        <div class="alert alert-light border small mb-4">
+            <strong><?php echo e($request['stay_title']); ?></strong> · <?php echo e(formatDate($request['start_date'])); ?> - <?php echo e(formatDate($request['end_date'])); ?>
+        </div>
         <form action="<?php echo e(url('controllers/ReviewController.php')); ?>" method="post">
             <input type="hidden" name="action" value="create"><input type="hidden" name="request_id" value="<?php echo (int)$requestId; ?>">
+
             <label class="form-label d-block">Rating</label>
-            <?php for ($i = 1; $i <= 5; $i++) { ?>
-                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="rating" id="rating<?php echo $i; ?>" value="<?php echo $i; ?>" <?php echo old('rating') == $i ? 'checked' : ''; ?>><label class="form-check-label" for="rating<?php echo $i; ?>"><?php echo str_repeat('★', $i); ?></label></div>
-            <?php } ?>
+            <div class="d-flex flex-wrap gap-2 mb-1">
+                <?php for ($i = 1; $i <= 5; $i++) { ?>
+                    <input class="btn-check" type="radio" name="rating" id="rating<?php echo $i; ?>" value="<?php echo $i; ?>" <?php echo old('rating') == $i ? 'checked' : ''; ?>>
+                    <label class="btn btn-outline-warning text-dark" for="rating<?php echo $i; ?>"><?php echo $i; ?> &#9733;</label>
+                <?php } ?>
+            </div>
             <div class="text-danger small mb-3"><?php echo e(getError('rating')); ?></div>
-            <div class="mb-3"><label for="comment" class="form-label">Comment (optional)</label><textarea id="comment" name="comment" maxlength="1000" class="form-control"><?php echo e(old('comment')); ?></textarea><div class="text-danger small"><?php echo e(getError('comment')); ?></div></div>
+
+            <div class="mb-4">
+                <label for="comment" class="form-label">Comment <span class="text-muted">(optional)</span></label>
+                <textarea id="comment" name="comment" maxlength="1000" rows="4" class="form-control <?php echo getError('comment') ? 'is-invalid' : ''; ?>"><?php echo e(old('comment')); ?></textarea>
+                <div class="invalid-feedback"><?php echo e(getError('comment')); ?></div>
+            </div>
             <button class="btn btn-primary" type="submit">Publish review</button>
         </form>
     </div></div>
-</div></div></div>
+</div>
 <?php require_once __DIR__ . '/../include/footer.php'; clearFormState(); ?>

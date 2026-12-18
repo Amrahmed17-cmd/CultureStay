@@ -49,12 +49,14 @@ class StayRequest extends Model
         $sql = "SELECT COUNT(*) AS total FROM requests
                 WHERE stay_id = ? AND status IN ('pending', 'accepted')
                 AND start_date < ? AND end_date > ?";
+        $types = 'iss';
         $values = array($stayId, $end, $start);
         if ($excludeId != null) {
             $sql .= ' AND id != ?';
+            $types .= 'i';
             $values[] = $excludeId;
         }
-        $row = $this->db->fetchOne($sql, '', $values);
+        $row = $this->db->fetchOne($sql, $types, $values);
         return $row && $row['total'] > 0;
     }
 
@@ -62,7 +64,7 @@ class StayRequest extends Model
     {
         $sql = "INSERT INTO requests (stay_id, traveler_id, start_date, end_date, message, status)
                 VALUES (?, ?, ?, ?, ?, 'pending')";
-        if ($this->db->execute($sql, '', array($stayId, $travelerId, $start, $end, $message))) {
+        if ($this->db->execute($sql, 'iisss', array($stayId, $travelerId, $start, $end, $message))) {
             return (int)$this->db->lastInsertId();
         }
         return 0;
@@ -79,7 +81,7 @@ class StayRequest extends Model
                 JOIN users traveler ON r.traveler_id = traveler.id
                 JOIN users host ON hp.user_id = host.id
                 WHERE r.id = ? LIMIT 1";
-        return $this->db->fetchOne($sql, '', array($id));
+        return $this->db->fetchOne($sql, 'i', array($id));
     }
 
     public function isParticipant($id, $userId)
@@ -103,7 +105,7 @@ class StayRequest extends Model
             $this->db->rollback();
             $this->lastError = 'overlap'; return false;
         }
-        $ok = $this->db->execute("UPDATE requests SET status = 'accepted', responded_at = NOW() WHERE id = ? AND status = 'pending'", '', array($id));
+        $ok = $this->db->execute("UPDATE requests SET status = 'accepted', responded_at = NOW() WHERE id = ? AND status = 'pending'", 'i', array($id));
         if ($ok) { $this->db->commit(); return true; }
         $this->db->rollback();
         $this->lastError = 'wrong_status';
@@ -120,7 +122,7 @@ class StayRequest extends Model
         if ($request['status'] != 'pending') {
             $this->lastError = 'wrong_status'; return false;
         }
-        return $this->db->execute("UPDATE requests SET status = 'refused', responded_at = NOW() WHERE id = ? AND status = 'pending'", '', array($id));
+        return $this->db->execute("UPDATE requests SET status = 'refused', responded_at = NOW() WHERE id = ? AND status = 'pending'", 'i', array($id));
     }
 
     public function complete($id, $hostProfileId)
@@ -136,7 +138,14 @@ class StayRequest extends Model
         if ($request['end_date'] > date('Y-m-d')) {
             $this->lastError = 'not_finished'; return false;
         }
-        return $this->db->execute("UPDATE requests SET status = 'completed', completed_at = NOW() WHERE id = ? AND status = 'accepted'", '', array($id));
+        return $this->db->execute("UPDATE requests SET status = 'completed', completed_at = NOW() WHERE id = ? AND status = 'accepted'", 'i', array($id));
+    }
+
+    // DELETE: a traveler cancels (deletes) their own request while it is still pending
+    public function cancel($id, $travelerId)
+    {
+        $this->db->execute("DELETE FROM requests WHERE id = ? AND traveler_id = ? AND status = 'pending'", 'ii', array($id, $travelerId));
+        return $this->db->affectedRows() > 0;
     }
 
     public function getByTraveler($travelerId)
@@ -146,7 +155,7 @@ class StayRequest extends Model
                 JOIN host_profiles hp ON s.host_profile_id = hp.id
                 JOIN users u ON hp.user_id = u.id
                 WHERE r.traveler_id = ? ORDER BY r.created_at DESC";
-        return $this->db->fetchAll($sql, '', array($travelerId));
+        return $this->db->fetchAll($sql, 'i', array($travelerId));
     }
 
     public function getForHost($hostProfileId, $status = null)
@@ -155,15 +164,16 @@ class StayRequest extends Model
                 FROM requests r JOIN stays s ON r.stay_id = s.id
                 JOIN users u ON r.traveler_id = u.id
                 WHERE s.host_profile_id = ?";
+        $types = 'i';
         $values = array($hostProfileId);
-        if ($status != null && $status != 'all') { $sql .= ' AND r.status = ?'; $values[] = $status; }
+        if ($status != null && $status != 'all') { $sql .= ' AND r.status = ?'; $types .= 's'; $values[] = $status; }
         $sql .= ' ORDER BY r.created_at DESC';
-        return $this->db->fetchAll($sql, '', $values);
+        return $this->db->fetchAll($sql, $types, $values);
     }
 
     public function countPendingForHost($hostProfileId)
     {
-        $row = $this->db->fetchOne("SELECT COUNT(*) AS total FROM requests r JOIN stays s ON r.stay_id = s.id WHERE s.host_profile_id = ? AND r.status = 'pending'", '', array($hostProfileId));
+        $row = $this->db->fetchOne("SELECT COUNT(*) AS total FROM requests r JOIN stays s ON r.stay_id = s.id WHERE s.host_profile_id = ? AND r.status = 'pending'", 'i', array($hostProfileId));
         return $row ? (int)$row['total'] : 0;
     }
 

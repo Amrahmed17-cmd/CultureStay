@@ -69,6 +69,14 @@ if ($action == 'pause' || $action == 'reopen') {
 
 }
 
+if ($action == 'delete') {
+
+    if ($stayModel->deleteOwned($id,$hostId)) setFlash('success','Listing deleted.');
+    else setFlash('warning','This listing cannot be deleted because it already has requests. Pause it instead.');
+    redirect('views/host_dashboard.php');
+
+}
+
 if ($action == 'delete_image') {
 
     if (!defined('STAY_IMAGE_GALLERY_ENABLED') || !STAY_IMAGE_GALLERY_ENABLED) { setFlash('warning','Photo gallery is not enabled yet.'); redirect('views/host_dashboard.php'); }

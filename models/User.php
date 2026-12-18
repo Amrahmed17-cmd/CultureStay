@@ -23,20 +23,20 @@ class User extends Model {
     }
 
     public function validate($data){
-        $error = $this->requireFields($data, array('fullName', 'email', 'password', 'password_confirm', 'role'));
+        $errors = $this->requireFields($data, array('full_name', 'email', 'password', 'password_confirm', 'role'));
 
-        $name = trim($data['fullName'] ?? '');
+        $name = trim($data['full_name'] ?? '');
         $email = trim($data['email'] ?? '');
         $phone = trim($data['phone'] ?? '');
         $password = trim($data['password'] ?? '');
         $confirm = trim($data['password_confirm'] ?? '');
         $role = trim($data['role'] ?? '');
 
-        if ($name != '' && strlen($name) > 50) {
+        if ($name != '' && strlen($name) > 100) {
             $errors['full_name'] = 'Name must not exceed 100 characters.';
         }
 
-        if ($email != '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 80)) {
+        if ($email != '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150)) {
             $errors['email'] = 'Enter a valid email address.';
         }
 
@@ -59,9 +59,9 @@ class User extends Model {
         return $errors;
     }
 
-    public function email_exists($email){
+    public function emailExists($email){
         $sql = "SELECT id FROM users WHERE email = ?";
-        $row = $this->db->fetchRow($sql, 's', array($email));
+        $row = $this->db->fetchOne($sql, 's', array($email));
         return $row != null;
     }
 
