@@ -136,6 +136,24 @@ function starRating($avg)
     return str_repeat('★', $filled) . str_repeat('☆', 5 - $filled);
 }
 
+// Stay photo: the uploaded file if it exists, otherwise the default room photo
+function stayImage($stay)
+{
+    if (!empty($stay['main_image']) && file_exists(__DIR__ . '/../' . $stay['main_image'])) {
+        return url($stay['main_image']);
+    }
+    return url('assets/images/stay-placeholder.jpg');
+}
+
+// Profile photo: the uploaded file if it exists, otherwise the default avatar
+function avatarImage($path)
+{
+    if (!empty($path) && file_exists(__DIR__ . '/../' . $path)) {
+        return url($path);
+    }
+    return url('assets/images/default-avatar.svg');
+}
+
 function uploadImage($file, $targetDir)
 {
     if (!isset($file['error']) || $file['error'] != 0) {

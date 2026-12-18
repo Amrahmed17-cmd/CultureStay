@@ -7,50 +7,37 @@ if (isLoggedIn()) {
 
 $pageTitle = "Login";
 $returnTo = isset($_GET['return_to']) ? $_GET['return_to'] : '';
-$headerFile = __DIR__ . '/../include/header.php';
-$footerFile = __DIR__ . '/../include/footer.php';
-
-if (file_exists($headerFile)) {
-    require_once $headerFile;
-} else {
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' . e($pageTitle) . '</title>';
-    echo '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"></head><body>';
-}
+require_once __DIR__ . '/../include/header.php';
 ?>
 
-<div class="mt-4">
-    <div class="row">
-        <div class="col-md-6 offset-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <h2 class="text-center mb-4">Log in</h2>
-                    <form action="<?php echo e(url('controllers/LoginController.php')); ?>" method="post">
-                        <input type="hidden" name="return_to" value="<?php echo e($returnTo); ?>">
+<div class="cs-auth">
+    <div class="card shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <h1 class="h3 text-center mb-1">Welcome back</h1>
+            <p class="text-center text-muted mb-4">Log in to your CultureStay account</p>
 
-                        <div class="form-group mb-3">
-                            <label>Email</label>
-                            <input type="email" name="email" class="form-control" value="<?php echo e(old('email')); ?>" required>
-                        </div>
+            <form action="<?php echo e(url('controllers/LoginController.php')); ?>" method="post">
+                <input type="hidden" name="return_to" value="<?php echo e($returnTo); ?>">
 
-                        <div class="form-group mb-3">
-                            <label>Password</label>
-                            <input type="password" name="password" class="form-control" required>
-                        </div>
-
-                        <input type="submit" value="Log in" class="btn btn-primary w-100">
-                    </form>
-                    <p class="text-center mt-3">No account? <a href="<?php echo e(url('views/auth_register.php')); ?>">Register</a></p>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" name="email" class="form-control" value="<?php echo e(old('email')); ?>" autocomplete="email" required autofocus>
                 </div>
-            </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Log in</button>
+            </form>
+
+            <p class="text-center small mt-4 mb-0">No account yet? <a href="<?php echo e(url('views/auth_register.php')); ?>">Create one</a></p>
         </div>
     </div>
 </div>
 
 <?php
-if (file_exists($footerFile)) {
-    require_once $footerFile;
-} else {
-    echo '</body></html>';
-}
+require_once __DIR__ . '/../include/footer.php';
 clearFormState();
 ?>

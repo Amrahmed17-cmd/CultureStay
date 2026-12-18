@@ -10,9 +10,86 @@ if ($stay['status']!='approved' && !$isOwner && currentRole()!='admin') { $pageT
 $reviewModel = new Review();
 $reviews=$reviewModel->getForStay($id);
 $avgRating=$reviewModel->averageFor($stay['host_user_id']);
+$hostReviewCount=$reviewModel->countFor($stay['host_user_id']);
 $pageTitle=$stay['title']; require_once __DIR__ . '/../include/header.php';
 ?>
-<div class="row"><div class="col-lg-8"><img class="img-fluid rounded mb-3 w-100" src="<?php echo e(url($stay['main_image']?:'assets/images/stay-placeholder.jpg')); ?>" alt="Stay photo"><h1><?php echo e($stay['title']); ?></h1><p><?php echo e($stay['city'].' · '.$stay['country']); ?> · <span class="badge bg-info"><?php echo e($stay['language']); ?></span></p><p>Maximum guests: <?php echo e($stay['max_guests']); ?></p><p><?php echo nl2br(e($stay['description'])); ?></p><div class="card p-3 mb-3"><h4>Conditions</h4><p><?php echo nl2br(e($stay['conditions'])); ?></p><h4>Tasks required (the exchange)</h4><p><?php echo nl2br(e($stay['tasks_required'])); ?></p></div><h3>Reviews</h3><p><?php echo e(starRating($avgRating)); ?></p><?php foreach($reviews as $review){ ?><div class="border rounded p-3 mb-2"><strong><?php echo e($review['reviewer_name'] ?? 'Guest'); ?></strong><p><?php echo e($review['comment'] ?? ''); ?></p></div><?php } ?></div>
-<div class="col-lg-4"><div class="card p-3 sticky-top"><h4>Host</h4><p><?php echo e($stay['host_name']); ?></p><p><?php echo e($stay['host_languages']); ?></p><p>Rating: <?php echo e(starRating($avgRating)); ?></p><a href="<?php echo e(url('views/profile_public.php?id='.$stay['host_user_id'])); ?>">View profile</a>
-<?php if (currentRole()=='traveler' && isLoggedIn()) { if(file_exists(__DIR__.'/partial_request_form.php')) include __DIR__.'/partial_request_form.php'; else echo '<p class="mt-3">Request form will be available from Member 3.</p>'; } elseif(!isLoggedIn()){ ?><a class="btn btn-primary mt-3" href="<?php echo e(url('views/auth_login.php?return_to='.rawurlencode('views/stay_details.php?id='.$id))); ?>">Log in to request</a><?php } elseif($isOwner){ ?><a class="btn btn-primary mt-3" href="<?php echo e(url('views/host_stay_form.php?id='.$id)); ?>">Edit listing</a><?php } ?></div></div></div>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="<?php echo e(url('views/stay_list.php')); ?>">Stays</a></li>
+        <li class="breadcrumb-item active" aria-current="page"><?php echo e($stay['title']); ?></li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <!-- Left: the stay -->
+    <div class="col-lg-8">
+        <img class="cs-detail-img rounded-3 mb-4" src="<?php echo e(stayImage($stay)); ?>" alt="<?php echo e($stay['title']); ?>">
+
+        <h1 class="h2 mb-1"><?php echo e($stay['title']); ?></h1>
+        <p class="text-muted mb-2"><?php echo e($stay['city'] . ', ' . $stay['country']); ?></p>
+        <div class="mb-4">
+            <span class="badge bg-info"><?php echo e($stay['language']); ?></span>
+            <span class="badge bg-light text-dark border">Up to <?php echo e($stay['max_guests']); ?> guest<?php echo $stay['max_guests'] > 1 ? 's' : ''; ?></span>
+            <?php if ($stay['status'] != 'approved') echo statusBadge($stay['status']); ?>
+        </div>
+
+        <h2 class="h5">About this stay</h2>
+        <p class="mb-4"><?php echo nl2br(e($stay['description'])); ?></p>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card h-100"><div class="card-body">
+                    <h3 class="h6">House conditions</h3>
+                    <p class="mb-0 small"><?php echo nl2br(e($stay['conditions'])); ?></p>
+                </div></div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100"><div class="card-body">
+                    <h3 class="h6">The exchange</h3>
+                    <p class="mb-0 small"><?php echo nl2br(e($stay['tasks_required'])); ?></p>
+                </div></div>
+            </div>
+        </div>
+
+        <h2 class="h5">Reviews <span class="text-muted fw-normal">(<?php echo count($reviews); ?>)</span></h2>
+        <?php foreach($reviews as $review){ ?>
+            <div class="border rounded p-3 mb-2 bg-white">
+                <div class="d-flex justify-content-between">
+                    <strong><?php echo e($review['reviewer_name'] ?? 'Guest'); ?></strong>
+                    <span class="text-warning"><?php echo e(starRating($review['rating'] ?? 0)); ?></span>
+                </div>
+                <p class="mb-0 small text-muted"><?php echo e($review['comment'] ?? ''); ?></p>
+            </div>
+        <?php } ?>
+        <?php if (empty($reviews)) { ?><p class="text-muted">No reviews yet.</p><?php } ?>
+    </div>
+
+    <!-- Right: host + request -->
+    <div class="col-lg-4">
+        <div class="cs-sticky">
+            <div class="card"><div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <img src="<?php echo e(avatarImage($stay['host_avatar'])); ?>" class="cs-avatar me-3" alt="">
+                    <div>
+                        <div class="small text-muted">Hosted by</div>
+                        <strong><?php echo e($stay['host_name']); ?></strong>
+                    </div>
+                </div>
+                <p class="small mb-1"><span class="text-muted">Speaks:</span> <?php echo e($stay['host_languages']); ?></p>
+                <p class="small mb-3"><span class="text-warning"><?php echo e(starRating($avgRating)); ?></span> <span class="text-muted">(<?php echo e($hostReviewCount); ?> review<?php echo $hostReviewCount == 1 ? '' : 's'; ?>)</span></p>
+                <a class="btn btn-outline-primary btn-sm" href="<?php echo e(url('views/profile_public.php?id='.$stay['host_user_id'])); ?>">View profile</a>
+            </div></div>
+
+            <?php if (currentRole()=='traveler' && isLoggedIn()) { include __DIR__.'/partial_request_form.php'; }
+            elseif(!isLoggedIn()){ ?>
+                <a class="btn btn-primary w-100 mt-3" href="<?php echo e(url('views/auth_login.php?return_to='.rawurlencode('views/stay_details.php?id='.$id))); ?>">Log in to request</a>
+            <?php } elseif($isOwner){ ?>
+                <a class="btn btn-primary w-100 mt-3" href="<?php echo e(url('views/host_stay_form.php?id='.$id)); ?>">Edit listing</a>
+            <?php } ?>
+            <?php if (isLoggedIn() && !$isOwner && currentRole() != 'admin') { ?>
+                <p class="text-center small mt-3 mb-0"><a class="text-muted" href="<?php echo e(url('views/complaint_form.php?stay_id='.$id)); ?>">Report this listing</a></p>
+            <?php } ?>
+        </div>
+    </div>
+</div>
 <?php require_once __DIR__ . '/../include/footer.php'; ?>

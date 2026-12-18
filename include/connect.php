@@ -1,5 +1,5 @@
 <?php
-// Shared project settings used by Member 1 helpers and other project files.
+// Site settings: database connection, upload folders and limits.
 if (!defined('BASE_URL')) define('BASE_URL', '/CultureStay/');
 if (!defined('DB_HOST')) define('DB_HOST', 'localhost');
 if (!defined('DB_USER')) define('DB_USER', 'root');

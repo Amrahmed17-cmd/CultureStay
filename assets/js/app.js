@@ -50,16 +50,22 @@ function addMessageBubble(data) {
     row.className = 'mb-3 text-end';
 
     var bubble = document.createElement('div');
-    bubble.className = 'd-inline-block rounded p-2 bg-primary text-white msg-own';
+    bubble.className = 'd-inline-block rounded-3 px-3 py-2 text-start bg-primary text-white msg-own';
     bubble.style.maxWidth = '80%';
 
-    var name = document.createElement('strong');
+    var name = document.createElement('div');
+    name.className = 'small fw-semibold';
     name.textContent = data.sender_name;
     var text = document.createElement('div');
     text.style.whiteSpace = 'pre-wrap';
     text.textContent = data.text;
     var time = document.createElement('small');
+    time.className = 'opacity-75';
     time.textContent = data.time;
+
+    // remove the "No messages yet" note after the first message
+    var emptyNote = thread.querySelector('p.text-muted');
+    if (emptyNote) { emptyNote.remove(); }
 
     bubble.appendChild(name);
     bubble.appendChild(text);
