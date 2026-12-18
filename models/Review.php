@@ -54,7 +54,9 @@ class Review extends Model
         $sql = "SELECT rv.*, u.full_name AS reviewer_name
                 FROM reviews rv JOIN users u ON rv.reviewer_id = u.id
                 JOIN requests r ON rv.request_id = r.id
-                WHERE r.stay_id = ? ORDER BY rv.created_at DESC";
+                JOIN stays s ON r.stay_id = s.id
+                JOIN host_profiles hp ON s.host_profile_id = hp.id
+                WHERE r.stay_id = ? AND rv.reviewee_id = hp.user_id ORDER BY rv.created_at DESC";
         return $this->db->fetchAll($sql, 'i', array($stayId));
     }
 

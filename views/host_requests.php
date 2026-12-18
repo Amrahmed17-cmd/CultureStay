@@ -10,7 +10,7 @@ $reviewModel = new Review();
 $requests = $requestModel->getForHost(currentHostProfileId(), $status);
 require_once __DIR__ . '/../include/header.php';
 ?>
-<div class="container mt-4 mb-5">
+<div class="mb-4">
     <h2>Stay requests</h2>
     <div class="mb-3">
         <?php foreach (array('all'=>'All','pending'=>'Pending','accepted'=>'Accepted','refused'=>'Refused','completed'=>'Completed') as $key=>$label) { ?>

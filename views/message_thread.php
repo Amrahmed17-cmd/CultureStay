@@ -17,7 +17,7 @@ $messages = $messageModel->getThread($requestId);
 $otherName = currentUserId() == $request['traveler_id'] ? $request['host_name'] : $request['traveler_name'];
 require_once __DIR__ . '/../include/header.php';
 ?>
-<div class="container mt-4 mb-5">
+<div class="mb-4">
     <h2><?php echo e($request['stay_title']); ?></h2>
     <p>Conversation with <?php echo e($otherName); ?> · <?php echo statusBadge($request['status']); ?></p>
     <p><?php echo e(formatDate($request['start_date'])); ?> - <?php echo e(formatDate($request['end_date'])); ?></p>

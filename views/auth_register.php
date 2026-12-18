@@ -21,13 +21,12 @@ if (file_exists($headerFile)) {
 }
 ?>
 
-<div class="container mt-5 mb-5">
+<div class="mt-4 mb-4">
     <div class="row">
         <div class="col-md-6 offset-md-3">
             <div class="card">
                 <div class="card-body">
                     <h2 class="text-center mb-4">Create account</h2>
-                    <?php showFlash(); ?>
                     <form action="<?php echo e(url('controllers/RegisterController.php')); ?>" method="post">
                         <div class="form-group mb-3">
                             <label>Full name</label>

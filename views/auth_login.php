@@ -18,13 +18,12 @@ if (file_exists($headerFile)) {
 }
 ?>
 
-<div class="container mt-5">
+<div class="mt-4">
     <div class="row">
         <div class="col-md-6 offset-md-3">
             <div class="card">
                 <div class="card-body">
                     <h2 class="text-center mb-4">Log in</h2>
-                    <?php showFlash(); ?>
                     <form action="<?php echo e(url('controllers/LoginController.php')); ?>" method="post">
                         <input type="hidden" name="return_to" value="<?php echo e($returnTo); ?>">
 

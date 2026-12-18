@@ -141,6 +141,13 @@ class StayRequest extends Model
         return $this->db->execute("UPDATE requests SET status = 'completed', completed_at = NOW() WHERE id = ? AND status = 'accepted'", 'i', array($id));
     }
 
+    // DELETE: a traveler cancels (deletes) their own request while it is still pending
+    public function cancel($id, $travelerId)
+    {
+        $this->db->execute("DELETE FROM requests WHERE id = ? AND traveler_id = ? AND status = 'pending'", 'ii', array($id, $travelerId));
+        return $this->db->affectedRows() > 0;
+    }
+
     public function getByTraveler($travelerId)
     {
         $sql = "SELECT r.*, s.title AS stay_title, s.city, s.main_image, u.full_name AS host_name

@@ -40,9 +40,8 @@ else {
 }
 ?>
 
-    <div class="container py-4">
+    <div>
         <h1 class="mb-4">Admin dashboard</h1>
-        <?php showFlash(); ?>
         <div class="row g-3 mb-4">
             <div class="col-md-4"><div class="card"><div class="card-body"><h6>Travelers</h6><h2><?= (int)$userCounts['traveler'] ?></h2></div></div></div>
             <div class="col-md-4"><div class="card"><div class="card-body"><h6>Hosts</h6><h2><?= (int)$userCounts['host'] ?></h2></div></div></div>

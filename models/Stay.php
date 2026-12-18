@@ -85,6 +85,14 @@ class Stay extends Model
         if (!in_array($status,self::STATUSES)) return false;
         return $this->db->execute("UPDATE stays SET status=? WHERE id=?",'si',array($status,$id));
     }
+    // DELETE: a host removes their own listing, only if nobody has requested it yet
+    public function deleteOwned($id, $hostProfileId)
+    {
+        $row = $this->db->fetchOne("SELECT COUNT(*) AS total FROM requests WHERE stay_id=?", 'i', array($id));
+        if ($row && $row['total'] > 0) return false;
+        $this->db->execute("DELETE FROM stays WHERE id=? AND host_profile_id=?", 'ii', array($id, $hostProfileId));
+        return $this->db->affectedRows() > 0;
+    }
     public function isOwnedBy($id, $hostProfileId)
     {
         $row=$this->db->fetchOne("SELECT id FROM stays WHERE id=? AND host_profile_id=?",'ii',array($id,$hostProfileId));

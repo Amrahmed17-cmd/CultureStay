@@ -1,5 +1,79 @@
+/* CultureStay brand colours: one teal palette used by navbar, buttons, links, badges */
+:root {
+    --cs-teal: #1f4e5f;
+    --cs-teal-dark: #163a47;
+    --cs-sand: #f4efe6;
+    --bs-primary: #1f4e5f;
+    --bs-primary-rgb: 31, 78, 95;
+    --bs-link-color: #1f4e5f;
+    --bs-link-hover-color: #163a47;
+}
+
+body {
+    background-color: #fbfaf7;
+}
+
+h1, h2, h3, .navbar-brand {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--cs-teal);
+}
+
+.navbar-brand {
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--cs-teal);
+    --bs-btn-border-color: var(--cs-teal);
+    --bs-btn-hover-bg: var(--cs-teal-dark);
+    --bs-btn-hover-border-color: var(--cs-teal-dark);
+    --bs-btn-active-bg: var(--cs-teal-dark);
+    --bs-btn-active-border-color: var(--cs-teal-dark);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--cs-teal);
+    --bs-btn-border-color: var(--cs-teal);
+    --bs-btn-hover-bg: var(--cs-teal);
+    --bs-btn-hover-border-color: var(--cs-teal);
+    --bs-btn-active-bg: var(--cs-teal);
+    --bs-btn-active-border-color: var(--cs-teal);
+}
+
+.bg-primary {
+    background-color: var(--cs-teal) !important;
+}
+
+/* navbar */
 .cs-navbar {
-    background-color: #1f4e5f;
+    background-color: var(--cs-teal);
+}
+
+.cs-navbar .nav-link {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+}
+
+.cs-navbar .nav-link:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.cs-navbar .badge {
+    margin-left: 0.25rem;
+}
+
+/* badges: readable text on the yellow warning badge and a softer language pill */
+.badge.bg-warning {
+    color: #212529 !important;
+}
+
+.badge.bg-info {
+    background-color: #dcebef !important;
+    color: var(--cs-teal) !important;
+    font-weight: 600;
 }
 
 .cs-footer {
@@ -8,7 +82,7 @@
 }
 
 .cs-hero {
-    background-color: #e8f1f4;
+    background-color: var(--cs-sand);
 }
 
 .cs-callout {
@@ -16,7 +90,25 @@
     border-radius: 0.5rem;
 }
 
+/* stay cards: same image height everywhere + small hover lift */
+.cs-card {
+    border: 1px solid #e6e2d8;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cs-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
 .cs-card img {
     height: 200px;
     object-fit: cover;
+}
+
+/* chat */
+#thread {
+    max-height: 420px;
+    overflow-y: auto;
+    background-color: #fff;
 }

@@ -44,6 +44,18 @@ if ($action == 'create') {
     redirect('views/stay_details.php?id=' . $stayId . '#request');
 }
 
+if ($action == 'cancel') {
+    requireRole('traveler');
+    $cancelled = $requestModel->cancel((int)postValue('request_id'), currentUserId());
+    if (postValue('ajax') == '1') {
+        header('Content-Type: application/json');
+        echo json_encode(array('success' => $cancelled, 'message' => $cancelled ? 'Request cancelled.' : 'Only your own pending requests can be cancelled.'));
+        exit;
+    }
+    setFlash($cancelled ? 'success' : 'danger', $cancelled ? 'Request cancelled.' : 'Only your own pending requests can be cancelled.');
+    redirect('views/traveler_requests.php');
+}
+
 requireRole('host');
 $requestId = (int)postValue('request_id');
 $hostProfileId = currentHostProfileId();
