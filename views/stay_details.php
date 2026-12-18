@@ -4,9 +4,9 @@ require_once __DIR__ . '/../models/Stay.php';
 require_once __DIR__ . '/../models/Review.php';
 $id=isset($_GET['id'])?(int)$_GET['id']:0;
 $stay=(new Stay())->findById($id);
-if (!$stay) { http_response_code(404); $pageTitle='Stay not found'; require_once __DIR__ . '/../include/header.php'; echo '<h1>Stay not found.</h1>'; require_once __DIR__ . '/../include/footer.php'; exit; }
+if (!$stay) { http_response_code(404); $pageTitle='Stay not found'; require_once __DIR__ . '/../include/header.php'; echo '<div class="cs-empty"><p class="mb-2">This stay does not exist or was removed.</p><a class="btn btn-outline-primary btn-sm" href="' . e(url('views/stay_list.php')) . '">Browse stays</a></div>'; require_once __DIR__ . '/../include/footer.php'; exit; }
 $isOwner=isLoggedIn() && currentRole()=='host' && currentHostProfileId()==$stay['host_profile_id'];
-if ($stay['status']!='approved' && !$isOwner && currentRole()!='admin') { $pageTitle='Stay unavailable'; require_once __DIR__ . '/../include/header.php'; echo '<p>This stay is not available.</p>'; require_once __DIR__ . '/../include/footer.php'; exit; }
+if ($stay['status']!='approved' && !$isOwner && currentRole()!='admin') { $pageTitle='Stay unavailable'; require_once __DIR__ . '/../include/header.php'; echo '<div class="cs-empty"><p class="mb-2">This stay is not available right now.</p><a class="btn btn-outline-primary btn-sm" href="' . e(url('views/stay_list.php')) . '">Browse stays</a></div>'; require_once __DIR__ . '/../include/footer.php'; exit; }
 $reviewModel = new Review();
 $reviews=$reviewModel->getForStay($id);
 $avgRating=$reviewModel->averageFor($stay['host_user_id']);

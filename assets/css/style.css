@@ -56,6 +56,44 @@ h1, h2, h3, .navbar-brand {
     background-color: var(--cs-teal) !important;
 }
 
+/* logo: round badge + two-tone wordmark + small tagline */
+.cs-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.15rem 0;
+}
+
+.cs-logo img {
+    transition: transform 0.4s ease;
+}
+
+.cs-logo:hover img {
+    transform: rotate(-12deg) scale(1.06);
+}
+
+.cs-logo-text {
+    display: flex;
+    flex-direction: column;
+    font-size: 1.35rem;
+    line-height: 1.05;
+    letter-spacing: 0.3px;
+}
+
+.cs-logo-name b {
+    font-weight: 700;
+    color: #f2b45c;
+}
+
+.cs-logo-text small {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 0.62rem;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+}
+
 /* navbar */
 .cs-navbar {
     background-color: var(--cs-teal);

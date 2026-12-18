@@ -38,6 +38,7 @@ function navBadge($count, $color)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo e($pageTitle); ?> · CultureStay</title>
+    <link rel="icon" type="image/svg+xml" href="<?php echo e(url('assets/images/logo.svg')); ?>">
     <link rel="stylesheet" href="<?php echo e(url('assets/css/bootstrap.min.css')); ?>">
     <link rel="stylesheet" href="<?php echo e(url('assets/css/style.css')); ?>">
 </head>
@@ -46,7 +47,10 @@ function navBadge($count, $color)
 
 <nav class="navbar navbar-expand-lg navbar-dark cs-navbar">
     <div class="container">
-        <a class="navbar-brand" href="<?php echo e(url('index.php')); ?>">CultureStay</a>
+        <a class="navbar-brand cs-logo" href="<?php echo e(url('index.php')); ?>" aria-label="CultureStay home">
+            <img src="<?php echo e(url('assets/images/logo.svg')); ?>" alt="" width="36" height="36">
+            <span class="cs-logo-text"><span class="cs-logo-name">Culture<b>Stay</b></span><small>Live local, share culture</small></span>
+        </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="mainNavbar">
             <ul class="navbar-nav ms-auto">

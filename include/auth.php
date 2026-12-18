@@ -9,6 +9,18 @@ function isLoggedIn(){
     return isset($_SESSION['user_id']);
 }
 
+// If an admin disabled this account, end the session on the next page load
+if (isset($_SESSION['user_id'])) {
+    require_once __DIR__ . '/DatabaseClass.php';
+    $activeRow = (new Database())->fetchOne('SELECT is_active FROM users WHERE id = ?', 'i', array($_SESSION['user_id']));
+    if (!$activeRow || (int)$activeRow['is_active'] != 1) {
+        $_SESSION = array();
+        session_regenerate_id(true);
+        setFlash('danger', 'Your account is disabled. Please contact the admin.');
+        redirect('views/auth_login.php');
+    }
+}
+
 function currentUserId(){
     if(isset($_SESSION['user_id'])) return $_SESSION['user_id'];
     return null;

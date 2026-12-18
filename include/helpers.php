@@ -107,10 +107,11 @@ function statusBadge($status)
 
 function excerpt($text, $length = 120)
 {
-    if (strlen($text) <= $length) {
+    // mb_ functions count letters, so Arabic or accented text is never cut in the middle of a letter
+    if (mb_strlen((string)$text, 'UTF-8') <= $length) {
         return $text;
     }
-    return substr($text, 0, $length) . '...';
+    return rtrim(mb_substr($text, 0, $length, 'UTF-8')) . '...';
 }
 
 function formatDate($date)

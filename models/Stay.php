@@ -41,7 +41,7 @@ class Stay extends Model
         $perPage = defined('PER_PAGE') ? PER_PAGE : 9; $offset = (max(1,(int)$page)-1)*$perPage;
         $sql = "SELECT s.*, u.full_name AS host_name FROM stays s JOIN host_profiles hp ON s.host_profile_id=hp.id JOIN users u ON hp.user_id=u.id WHERE s.status='approved'"; $types=''; $values=array();
         if ($country != '') { $sql .= " AND s.country=?"; $types.='s'; $values[]=$country; }
-        if ($language != '') { $sql .= " AND s.language=?"; $types.='s'; $values[]=$language; }
+        if ($language != '') { $sql .= " AND FIND_IN_SET(?, REPLACE(s.language, ', ', ','))"; $types.='s'; $values[]=$language; }
         $sql .= " ORDER BY s.created_at DESC LIMIT $perPage OFFSET $offset";
 
         return $this->db->fetchAll($sql, $types, $values);
@@ -50,7 +50,7 @@ class Stay extends Model
     {
         $sql="SELECT COUNT(*) AS total FROM stays WHERE status='approved'"; $types=''; $values=array();
         if ($country != '') { $sql.=" AND country=?"; $types.='s'; $values[]=$country; }
-        if ($language != '') { $sql.=" AND language=?"; $types.='s'; $values[]=$language; }
+        if ($language != '') { $sql.=" AND FIND_IN_SET(?, REPLACE(language, ', ', ','))"; $types.='s'; $values[]=$language; }
         $row=$this->db->fetchOne($sql,$types,$values);
 
         return (int)$row['total'];
@@ -66,7 +66,19 @@ class Stay extends Model
     }
     public function getDistinctLanguages()
     {
-        return $this->db->fetchAll("SELECT DISTINCT language FROM stays WHERE status='approved' ORDER BY language");
+        // "Arabic, English" is stored as one text, so split it into single languages
+        $rows = $this->db->fetchAll("SELECT language FROM stays WHERE status='approved'");
+        $languages = array();
+        foreach ($rows as $row) {
+            foreach (explode(',', $row['language']) as $item) {
+                $item = trim($item);
+                if ($item != '') $languages[strtolower($item)] = $item;
+            }
+        }
+        ksort($languages);
+        $result = array();
+        foreach ($languages as $item) $result[] = array('language' => $item);
+        return $result;
     }
     public function getByHost($hostProfileId, $onlyApproved = false)
     {

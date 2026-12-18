@@ -14,12 +14,22 @@ class Database
 
     private function run($sql, $types, $params)
     {
-        $stmt = $this->conn->prepare($sql);
-        if (!empty($params)) {
-            $stmt->bind_param($types, ...$params);
+        try {
+            $stmt = $this->conn->prepare($sql);
+            if (!empty($params)) {
+                $stmt->bind_param($types, ...$params);
+            }
+            $stmt->execute();
+            return $stmt;
+        } catch (mysqli_sql_exception $e) {
+            // log the real error for developers, show a friendly message to visitors
+            error_log('CultureStay DB error: ' . $e->getMessage());
+            http_response_code(500);
+            exit('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Something went wrong</title></head>'
+                . '<body style="font-family:sans-serif;text-align:center;padding:4rem 1rem;color:#1f4e5f">'
+                . '<h1>Something went wrong</h1><p>Please go back and try again.</p>'
+                . '<p><a href="' . BASE_URL . '">Back to CultureStay</a></p></body></html>');
         }
-        $stmt->execute();
-        return $stmt;
     }
 
     public function fetchOne($sql, $types = '', $params = array())
